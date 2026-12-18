@@ -1,0 +1,32 @@
+Sí. Una actividad para entender o modificar la autenticación de usuarios sí está relacionada con ASP.NET Identity en este sistema. La consulta de tipos de cambio al BCN, en cambio, no lo está.
+El flujo actual es:
+1.	Web/App_Start/Startup.Auth.cs registra los administradores de usuarios e inicio de sesión y configura la cookie de autenticación de la aplicación.
+2.	Web/Controllers/AccountController.cs, acción Login procesa el inicio de sesión. Para usuarios internos verifica la contraseña mediante SignInManager.PasswordSignInAsync; para usuarios de Active Directory valida las credenciales del dominio y luego inicia sesión en la aplicación.
+3.	Seguridad/AdministradorInicioSesion.cs personaliza el proceso de inicio de sesión de ASP.NET Identity.
+4.	Los controladores con [Authorize] requieren una sesión autenticada.
+Una precisión: el proyecto usa ASP.NET Identity con autenticación por cookie y tiene una ruta de validación contra Active Directory. Eso no significa necesariamente que esté integrado con Microsoft Entra ID (antes Azure AD) mediante Microsoft.Identity.Web; no encontré evidencia de esa integración en los archivos revisados.
+
+
+
+
+¿Cuántas capas tiene?
+Hay cinco proyectos que representan responsabilidades principales: Web, Logica, Datos, Modelo y Seguridad. Si se cuentan solo las capas funcionales del flujo principal, suelen describirse como presentación, negocio y datos; Modelo y Seguridad son componentes compartidos o transversales.
+La solución confirma estas dependencias: Web referencia a Logica, Modelo y Seguridad; Logica referencia a Datos, Modelo y Seguridad; Seguridad referencia a Datos.
+¿Cómo está creada?
+Es una aplicación ASP.NET MVC sobre .NET Framework, con módulos organizados por áreas del sistema —por ejemplo, Nómina, Contratación y Gestión del Tiempo—. Los controladores atienden solicitudes, llaman a clases de lógica de negocio y usan modelos para intercambiar datos con las vistas. Datos encapsula el acceso persistente con Entity Framework.
+La seguridad está implementada mediante ASP.NET Identity y OWIN, con autenticación por cookie. También hay una ruta de validación contra Active Directory para ciertos usuarios.
+¿Qué estilo de arquitectura usa?
+La descripción más precisa es arquitectura en capas (n-tier) con MVC, en una aplicación monolítica. No parece una arquitectura Clean/Hexagonal estricta: por ejemplo, Logica referencia directamente a Datos y Seguridad, en lugar de depender únicamente de interfaces de dominio.
+Así, una actividad sobre inicio de sesión o autenticación corresponde principalmente a Seguridad y al flujo MVC de Web; no al consumo del servicio BCN
+
+
+Usuario
+  ↓
+Web (ASP.NET MVC: controladores, vistas y JavaScript)
+  ↓
+Logica (reglas y procesos de negocio)
+  ↓
+Datos (Entity Framework y acceso a la base de datos)
+
+Modelo (modelos/VM compartidos)
+Seguridad (usuarios, autenticación, permisos y sesión)
