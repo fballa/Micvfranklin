@@ -30,3 +30,45 @@ Datos (Entity Framework y acceso a la base de datos)
 
 Modelo (modelos/VM compartidos)
 Seguridad (usuarios, autenticación, permisos y sesión)
+
+
+
+
+es una actividad relacionada a Microsoft Identity
+ 
+muy bien. entendido
+ 
+es una actividad real y complejidad básica
+ 
+la idea es conocer si logra entender la arquitectura del sistema y aplicar soluciones bajo la misma línea
+ 
+antes de empezar a codificar debe hacer un informe de los cambios que va aplicar, en que capas y que vistas
+ 
+de todas formas mañana hacemos una sesión para aclarar dudas
+ 
+ 
+ 
+ Funcionalidad
+Definir lista de roles privilegiados
+Separar parámetros de política de contraseñas para roles privilegiados
+
+Descripción
+Implementar una funcionalidad para separar política de contraseñas para usuarios con rol privilegiados, dicha separación debe aplicarse en todas las pantallas relacionadas con la política de contraseñas:
+
+Creación / Edición de Usuarios
+Login
+Recuperación de contraseñas
+Cambios de contraseñas
+Consideraciones
+
+Los roles privilegiados deben configurarse en un parámetro
+En la vista Index de usuario, agregar columna que indique si el usuario tiene un rol privilegiado
+Previo al cambio, hacer un informe con las actividades a seguir para cumplir con la requirimiento
+
+
+Beneficio / Valor
+
+Cumplir con el requisito de auditoria SOX
+Criterios de aceptación
+Todo usuario que tenga asociado un rol privilegiado, debe tomar la política de contraseña independiente a los usuarios tradicionales
+
