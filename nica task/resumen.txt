@@ -72,3 +72,25 @@ Cumplir con el requisito de auditoria SOX
 Criterios de aceptación
 Todo usuario que tenga asociado un rol privilegiado, debe tomar la política de contraseña independiente a los usuarios tradicionales
 
+
+
+Informe previo: separación de políticas de contraseña por roles
+La solución debería centralizar la selección de política en la capa de lógica y reutilizarla en todos los flujos. El criterio de privilegio debe basarse en los roles asociados al usuario; conviene considerar todos los roles vigentes en la empresa, no solo el primero.
+Cambios previstos por capa
+Capa	Archivos o áreas	Actividad
+Configuración / Datos	ParametrosConfiguracion y la pantalla que administra esos parámetros	Definir el parámetro con los IDs de roles privilegiados y parámetros separados para la política privilegiada. Revisar si la pantalla genérica permite configurarlos o requiere ajuste.
+Modelo	Modelo/Seguridad/Usuario_VM.cs y los modelos de parámetros existentes	Agregar un campo calculado, por ejemplo EsRolPrivilegiado, para mostrarlo en el listado.
+Seguridad	Seguridad/PasswordHelper.cs, Seguridad/AdministradorUsuarios.cs	Adaptar la validación para recibir y aplicar la política que corresponda. Evitar cambiar configuración global compartida entre usuarios; es preferible resolver una política por usuario y operación.
+Lógica de negocio	Logica/Logica/Seguridad/Usuario_LN.cs; posiblemente ParametroConfiguracion_LN.cs	Resolver si el usuario —o los roles seleccionados al crearlo— es privilegiado, obtener su política y usarla al crear o editar usuarios. Incluir el indicador en ListarUsuario.
+Web / Controladores	Web/Controllers/Seguridad/UsuarioController.cs y Web/Controllers/AccountController.cs	Aplicar el validador correspondiente al crear/editar usuarios, cambiar contraseña y restablecerla. El login debe seguir autenticando con la contraseña almacenada y aplicar, si corresponde, requisitos como expiración o cambio obligatorio; no debería rechazarse una contraseña solo por su formato en cada inicio de sesión.
+Vistas y JavaScript	Web/Views/Usuario/Index.cshtml, Web/Scripts/VistasJS/Seguridad/usuarios/index.js; vistas de formulario de usuario, cambio y restablecimiento de contraseña	Añadir la columna “Rol privilegiado” y mostrar las reglas de contraseña que correspondan en los formularios.
+Punto importante antes de implementar
+En el código actual, la creación de usuarios llama a UserManager.CreateAsync antes de guardar sus roles (Usuario_LN.Crear). Por eso, para aplicar la política correcta al crear la contraseña, habría que determinar el rol privilegiado a partir de los roles seleccionados en el formulario antes de crear al usuario.
+También confirmaría qué significa “aplicar en Login”: la complejidad suele validarse cuando se crea o cambia la contraseña; en el login normalmente se verifica que coincida con el hash. Si el requisito SOX exige que usuarios privilegiados renueven su contraseña al cambiar la política, habría que definir cómo detectar y forzar ese cambio.
+Flujo sugerido
+1.	Leer y validar el parámetro de roles privilegiados.
+2.	Resolver la política correspondiente para el usuario o para los roles seleccionados.
+3.	Aplicar esa misma resolución en creación, edición, cambio y recuperación de contraseña.
+4.	Devolver EsRolPrivilegiado en el listado y representarlo en la tabla.
+5.	Verificar ambos casos —usuario privilegiado y tradicional— en cada flujo de contraseña y comprobar el comportamiento del login.
+Este sería el informe previo; no he editado archivos.
